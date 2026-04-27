@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test APIs - Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .api-test {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .api-test h3 {
+            margin-top: 0;
+            color: #da1929;
+        }
+        .btn-test {
+            background: #da1929;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn-test:hover {
+            background: #b91c2e;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-left: 3px solid #da1929;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .success { border-left-color: #10b981; }
+        .error { border-left-color: #ef4444; background: #fee; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test de APIs del Dashboard</h1>
+    
+    <div class="api-test">
+        <h3>1. Resumen del Día</h3>
+        <button class="btn-test" onclick="testAPI('get_resumen_dia')">Probar</button>
+        <div id="result-resumen" class="result"></div>
+    </div>
+    
+    <div class="api-test">
+        <h3>2. Ranking de Rutas</h3>
+        <button class="btn-test" onclick="testAPI('get_ranking_rutas')">Probar</button>
+        <div id="result-ranking" class="result"></div>
+    </div>
+    
+    <div class="api-test">
+        <h3>3. Comparativa Semanal</h3>
+        <button class="btn-test" onclick="testAPI('get_comparativa_semanal')">Probar</button>
+        <div id="result-comparativa" class="result"></div>
+    </div>
+    
+    <div class="api-test">
+        <h3>4. Alertas Críticas</h3>
+        <button class="btn-test" onclick="testAPI('get_alertas_criticas')">Probar</button>
+        <div id="result-alertas" class="result"></div>
+    </div>
+    
+    <div class="api-test">
+        <h3>5. Presupuesto Tracking</h3>
+        <button class="btn-test" onclick="testAPI('get_presupuesto_tracking')">Probar</button>
+        <div id="result-presupuesto" class="result"></div>
+    </div>
+    
+    <div class="api-test">
+        <h3>6. KPIs (endpoint existente)</h3>
+        <button class="btn-test" onclick="testAPI('get_kpis')">Probar</button>
+        <div id="result-kpis" class="result"></div>
+    </div>
+    
+    <div style="margin-top: 20px;">
+        <button class="btn-test" onclick="testAllAPIs()" style="background: #059669; padding: 15px 30px; font-size: 16px;">
+            🚀 Probar Todas las APIs
+        </button>
+    </div>
+
+    <script>
+        async function testAPI(endpoint) {
+            const resultId = endpoint.replace('get_', 'result-').replace('_', '-');
+            const resultDiv = document.getElementById(resultId) || document.getElementById('result-kpis');
+            
+            resultDiv.textContent = '⏳ Cargando...';
+            resultDiv.className = 'result';
+            
+            try {
+                const response = await fetch(`api/${endpoint}.php?_t=${Date.now()}`, {
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success || data.kpis) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = '✅ SUCCESS\n\n' + JSON.stringify(data, null, 2);
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = '❌ FAILED\n\n' + JSON.stringify(data, null, 2);
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = '❌ ERROR\n\n' + error.toString();
+            }
+        }
+        
+        async function testAllAPIs() {
+            const apis = [
+                'get_resumen_dia',
+                'get_ranking_rutas',
+                'get_comparativa_semanal',
+                'get_alertas_criticas',
+                'get_presupuesto_tracking',
+                'get_kpis'
+            ];
+            
+            for (const api of apis) {
+                await testAPI(api);
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+        }
+    </script>
+</body>
+</html>

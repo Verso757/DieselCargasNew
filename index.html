@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="0; url=index.php">
+    <title>Control de Diesel</title>
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <p>Redireccionando a <a href="index.php">index.php</a>…</p>
+    <noscript>
+        <p>JavaScript está deshabilitado. Abre <a href="index.php">index.php</a>.</p>
+    </noscript>
+    <script>
+        // Compatibilidad con enlaces antiguos a index.html.
+        // Punto de entrada canónico: index.php
+        (function () {
+            var target = 'index.php' + (location.search || '') + (location.hash || '');
+            location.replace(target);
+        })();
+    </script>
+</body>
+</html>

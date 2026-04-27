@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^php -r \"echo file_get_contents\\('C:\\\\Users\\\\Leviathat\\\\Desktop\\\\Respaldos proyectos\\\\Diesel Cargas\\\\dashboard\\\\api\\\\importar_reporte_gasolinera\\.php'\\);\" \\| Select-String -Pattern \"WHERE 1=1\" -Context 3,3$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}

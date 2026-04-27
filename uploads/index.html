@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563eb">
+    <title>Control de Diesel</title>
+    <link rel="icon" href="logo.png" type="image/png">
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f3f4f6;
+            padding: 20px;
+            padding-bottom: 80px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            padding: 20px;
+            margin: -20px -20px 20px -20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-online { background: #10b981; }
+        .status-offline { background: #ef4444; }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .menu-btn {
+            width: 100%;
+            padding: 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            margin-bottom: 15px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .menu-btn:hover {
+            border-color: #2563eb;
+            background: #eff6ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .menu-btn .icon {
+            font-size: 32px;
+            width: 50px;
+            text-align: center;
+        }
+        
+        .menu-btn .text {
+            flex: 1;
+        }
+        
+        .menu-btn .text small {
+            display: block;
+            font-weight: 400;
+            color: #6b7280;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+            margin-top: 10px;
+        }
+        
+        .btn-success {
+            background: #059669;
+            color: white;
+        }
+        
+        .photo-preview {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        
+        .scanner-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin: 20px auto;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        #video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .scanner-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 250px;
+            height: 250px;
+            border: 3px solid #2563eb;
+            border-radius: 12px;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+        }
+        
+        .scanner-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: #2563eb;
+            animation: scan 2s linear infinite;
+        }
+        
+        @keyframes scan {
+            0%, 100% { top: 0; }
+            50% { top: 100%; }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .history-item {
+            padding: 12px;
+            border-left: 4px solid #2563eb;
+            background: #f9fafb;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+        
+        .history-item small {
+            color: #6b7280;
+        }
+        
+        .unidad-item {
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .unidad-item:hover {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .badge-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .badge-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-warning {
+            background: #fef3c7;
+            border: 1px solid #fbbf24;
+            color: #92400e;
+        }
+        
+        .alert-success {
+            background: #d1fae5;
+            border: 1px solid #10b981;
+            color: #065f46;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #2563eb;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚛 Control de Diesel</h1>
+        <p style="margin-top: 5px; opacity: 0.9;">Sistema de Gestión de Combustible</p>
+        <div style="margin-top: 10px;">
+            <span class="status-indicator" id="statusIndicator"></span>
+            <span id="statusText">Verificando conexión...</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="alertContainer"></div>
+        
+        <!-- MENÚ PRINCIPAL -->
+        <div class="card" id="menuPrincipal">
+            <h2 style="margin-bottom: 20px;">¿Qué deseas hacer?</h2>
+            
+            <button class="menu-btn" onclick="iniciarRegistroCarga()">
+                <span class="icon">⛽</span>
+                <div class="text">
+                    <div>Registrar Carga</div>
+                    <small>Cargar combustible a una unidad existente</small>
+                </div>
+            </button>
+            
+            <button class="menu-btn" onclick="iniciarAltaUnidad()">
+                <span class="icon">➕</span>
+                <div class="text">
+                    <div>Alta de Unidad</div>
+                    <small>Registrar una nueva unidad en el sistema</small>
+                </div>
+            </button>
+            
+            <button class="menu-btn" onclick="verTodasUnidades()">
+                <span class="icon">📋</span>
+                <div class="text">
+                    <div>Ver Unidades</div>
+                    <small>Lista de todas las unidades registradas</small>
+                </div>
+            </button>
+        </div>
+
+        <!-- SCANNER QR -->
+        <div class="card hidden" id="scannerCard">
+            <h2 id="scannerTitle">Ingresar código</h2>
+            <p style="color: #6b7280; margin-bottom: 20px;" id="scannerDesc">
+                Ingresa el código de la unidad (sin usar cámara)
+            </p>
+            
+            <div class="form-group" style="margin-top: 20px;">
+                <label>Código *</label>
+                <input type="text" id="qrManual" placeholder="Código">
+                <button class="btn btn-primary" style="margin-top: 10px;" onclick="procesarQRManual()">
+                    Continuar
+                </button>
+            </div>
+            
+            <button class="btn btn-secondary" onclick="volverMenu()">Cancelar</button>
+        </div>
+
+        <!-- INFO UNIDAD + HISTORIAL (para carga) -->
+        <div class="card hidden" id="infoUnidadCard">
+            <h2>Unidad: <span id="numeroUnidad"></span></h2>
+            <p><strong>Ruta:</strong> <span id="rutaUnidad"></span></p>
+            <p><strong>Vendedor:</strong> <span id="vendedorUnidad"></span></p>
+            
+            <h3 style="margin-top: 20px; margin-bottom: 10px;">Últimas 3 Cargas</h3>
+            <div id="historialCargas"></div>
+            
+            <button class="btn btn-primary" onclick="continuarCarga()">Continuar con la Carga</button>
+            <button class="btn btn-secondary" onclick="volverMenu()">Cancelar</button>
+        </div>
+
+        <!-- FORMULARIO CARGA DE COMBUSTIBLE -->
+        <div class="card hidden" id="formCargaCard">
+            <h2>Registrar Carga de Combustible</h2>
+            <form id="formCarga" onsubmit="return false;">
+                <div class="form-group">
+                    <label>Litros Cargados *</label>
+                    <input type="number" step="0.01" min="0" inputmode="decimal" id="litros" required placeholder="0.00" oninput="recalcularImportes()">
+                </div>
+
+                <div class="form-group">
+                    <label>Precio por Litro</label>
+                    <input type="number" step="0.01" min="0" inputmode="decimal" id="precioLitro" placeholder="0.00" oninput="setCalcMode('precio'); recalcularImportes()" onfocus="setCalcMode('precio')">
+                </div>
+
+                <div class="form-group">
+                    <label>Total Pagado</label>
+                    <input type="number" step="0.01" min="0" inputmode="decimal" id="totalPagado" placeholder="0.00" oninput="setCalcMode('total'); recalcularImportes()" onfocus="setCalcMode('total')">
+                </div>
+
+                <div class="form-group">
+                    <label>Tipo de Combustible</label>
+                    <select id="tipoCombustible">
+                        <option value="Diesel">Diesel</option>
+                        <option value="Diesel Premium">Diesel Premium</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Kilometraje Actual *</label>
+                    <input type="number" min="0" inputmode="numeric" id="kilometraje" required placeholder="0">
+                </div>
+
+                <div class="form-group">
+                    <label>Foto del Ticket *</label>
+                    <input type="file" accept="image/*" id="fotoTicket" onchange="onSeleccionFoto(this, 'fotoTicketCam', 'previewTicket')">
+                    <button type="button" class="btn btn-secondary" style="margin-top: 10px;" onclick="document.getElementById('fotoTicketCam').click()">Tomar foto</button>
+                    <input type="file" accept="image/*" capture="environment" id="fotoTicketCam" class="hidden" onchange="onSeleccionFoto(this, 'fotoTicket', 'previewTicket')">
+                    <img id="previewTicket" class="photo-preview hidden">
+                </div>
+
+                <div class="form-group">
+                    <label>Foto del Odómetro *</label>
+                    <input type="file" accept="image/*" id="fotoOdometro" onchange="onSeleccionFoto(this, 'fotoOdometroCam', 'previewOdometro')">
+                    <button type="button" class="btn btn-secondary" style="margin-top: 10px;" onclick="document.getElementById('fotoOdometroCam').click()">Tomar foto</button>
+                    <input type="file" accept="image/*" capture="environment" id="fotoOdometroCam" class="hidden" onchange="onSeleccionFoto(this, 'fotoOdometro', 'previewOdometro')">
+                    <img id="previewOdometro" class="photo-preview hidden">
+                </div>
+
+
+                <div class="form-group">
+                    <label>Gasolinera</label>
+                    <input type="text" id="gasolinera" placeholder="Nombre de la gasolinera">
+                </div>
+
+                <div class="form-group">
+                    <label>Observaciones</label>
+                    <textarea id="observaciones" rows="3"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" onclick="guardarCarga()">Guardar Carga</button>
+                <button type="button" class="btn btn-secondary" onclick="volverMenu()">Cancelar</button>
+            </form>
+        </div>
+
+        <!-- FORMULARIO ALTA DE UNIDAD -->
+        <div class="card hidden" id="formUnidadCard">
+            <h2>Registrar Nueva Unidad</h2>
+            <form id="formUnidad" onsubmit="return false;">
+                <div class="form-group">
+                    <label>Código QR *</label>
+                    <input type="text" id="qrCodeUnidad" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Número de Unidad *</label>
+                    <input type="text" id="numeroUnidadNueva" required placeholder="Ej: 001, 002, 003">
+                </div>
+
+                <div class="form-group">
+                    <label>Ruta *</label>
+                    <input type="text" id="rutaNueva" required placeholder="Ej: Los Mochis - Culiacán">
+                </div>
+
+                <div class="form-group">
+                    <label>Vendedor Asignado *</label>
+                    <input type="text" id="vendedorNuevo" required placeholder="Nombre del vendedor">
+                </div>
+
+                <div class="form-group">
+                    <label>Placas</label>
+                    <input type="text" id="placasNueva" placeholder="Ej: ABC-123-D">
+                </div>
+
+                <div class="form-group">
+                    <label>Marca</label>
+                    <input type="text" id="marcaNueva" placeholder="Ej: Freightliner">
+                </div>
+
+                <div class="form-group">
+                    <label>Modelo</label>
+                    <input type="text" id="modeloNuevo" placeholder="Ej: Cascadia 2020">
+                </div>
+
+                <div class="form-group">
+                    <label>Capacidad del Tanque (litros)</label>
+                    <input type="number" step="0.01" id="capacidadTanqueNueva" placeholder="Ej: 400">
+                </div>
+
+                <button type="submit" class="btn btn-success" onclick="guardarUnidad()">
+                    Guardar Unidad
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="volverMenu()">
+                    Cancelar
+                </button>
+            </form>
+        </div>
+
+        <!-- LISTA DE UNIDADES -->
+        <div class="card hidden" id="listaUnidadesCard">
+            <h2>Unidades Registradas</h2>
+            <div id="unidadesList" style="max-height: 400px; overflow-y: auto;"></div>
+            <button class="btn btn-secondary" onclick="volverMenu()">Volver</button>
+        </div>
+
+        <div class="loading hidden" id="loadingIndicator">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px;">Procesando...</p>
+        </div>
+    </div>
+
+    <script>
+        let modoActual = null; // 'carga' o 'alta'
+        let unidadActual = null;
+        let isOnline = navigator.onLine;
+        let ubicacion = null;
+
+        function getLocalDateTimeString(d = new Date()) {
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        }
+
+        function openDieselDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open('DieselDB', 1);
+                request.onupgradeneeded = () => {
+                    const db = request.result;
+                    if (!db.objectStoreNames.contains('cargas_pendientes')) {
+                        db.createObjectStore('cargas_pendientes', { keyPath: 'id', autoIncrement: true });
+                    }
+                };
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => resolve(request.result);
+            });
+        }
+
+        function serializeFormData(formData) {
+            const entries = [];
+            for (const [key, value] of formData.entries()) {
+                if (value instanceof Blob) {
+                    entries.push([key, {
+                        __file: true,
+                        name: value.name || 'archivo',
+                        type: value.type || 'application/octet-stream',
+                        blob: value
+                    }]);
+                } else {
+                    entries.push([key, value]);
+                }
+            }
+            return entries;
+        }
+
+        async function enqueueCarga(formData) {
+            const db = await openDieselDB();
+            const tx = db.transaction('cargas_pendientes', 'readwrite');
+            const store = tx.objectStore('cargas_pendientes');
+            await store.add({
+                created_at: Date.now(),
+                data: serializeFormData(formData)
+            });
+            await new Promise((resolve, reject) => {
+                tx.oncomplete = resolve;
+                tx.onerror = () => reject(tx.error);
+                tx.onabort = () => reject(tx.error);
+            });
+
+            if ('serviceWorker' in navigator) {
+                const reg = await navigator.serviceWorker.ready;
+                if ('sync' in reg) {
+                    try { await reg.sync.register('sync-cargas'); } catch (_) { /* noop */ }
+                }
+            }
+        }
+
+        async function trySyncFromPage() {
+            if (!navigator.onLine) return;
+            const db = await openDieselDB();
+            const tx = db.transaction('cargas_pendientes', 'readonly');
+            const store = tx.objectStore('cargas_pendientes');
+            const cargas = await store.getAll();
+
+            for (const carga of cargas) {
+                const fd = new FormData();
+                for (const [key, value] of (carga.data || [])) {
+                    if (value && typeof value === 'object' && value.__file && value.blob) {
+                        fd.append(key, value.blob, value.name || 'archivo');
+                    } else {
+                        fd.append(key, value);
+                    }
+                }
+
+                try {
+                    const response = await fetch('api/guardar_carga.php', { method: 'POST', body: fd });
+                    let ok = response.ok;
+                    try {
+                        const json = await response.clone().json();
+                        ok = ok && !!json.success;
+                    } catch (_) {}
+
+                    if (ok) {
+                        const txDelete = db.transaction('cargas_pendientes', 'readwrite');
+                        await txDelete.objectStore('cargas_pendientes').delete(carga.id);
+                    }
+                } catch (_) {
+                    // Si falla, se intentará después.
+                    return;
+                }
+            }
+        }
+        // Inicializar
+        window.addEventListener('load', () => {
+            updateOnlineStatus();
+            getLocation();
+            
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+                    .then((registration) => {
+                        try { registration.update(); } catch (_) {}
+
+                        registration.addEventListener('updatefound', () => {
+                            const newWorker = registration.installing;
+                            if (!newWorker) return;
+
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    newWorker.postMessage({ type: 'SKIP_WAITING' });
+                                }
+                            });
+                        });
+
+                        let refreshing = false;
+                        navigator.serviceWorker.addEventListener('controllerchange', () => {
+                            if (refreshing) return;
+                            refreshing = true;
+                            window.location.reload();
+                        });
+                    })
+                    .catch((err) => console.warn('SW register failed:', err));
+            }
+        });
+
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+
+        window.addEventListener('online', () => {
+            // Fallback si no hay Background Sync
+            trySyncFromPage();
+        });
+        function updateOnlineStatus() {
+            isOnline = navigator.onLine;
+            const indicator = document.getElementById('statusIndicator');
+            const text = document.getElementById('statusText');
+            
+            if (isOnline) {
+                indicator.className = 'status-indicator status-online';
+                text.textContent = 'Conectado';
+            } else {
+                indicator.className = 'status-indicator status-offline';
+                text.textContent = 'Modo Offline';
+            }
+        }
+
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        ubicacion = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                    },
+                    (error) => console.log('Error obteniendo ubicación:', error)
+                );
+            }
+        }
+
+        // ===== MENÚ PRINCIPAL =====
+        function iniciarRegistroCarga() {
+            modoActual = 'carga';
+            ocultarTodo();
+            document.getElementById('scannerTitle').textContent = 'Ingresar unidad';
+            document.getElementById('scannerDesc').textContent = 'Ingresa el código de la unidad a cargar';
+            document.getElementById('scannerCard').classList.remove('hidden');
+            setTimeout(() => document.getElementById('qrManual')?.focus(), 0);
+        }
+
+        function iniciarAltaUnidad() {
+            modoActual = 'alta';
+            ocultarTodo();
+            document.getElementById('scannerTitle').textContent = 'Alta de unidad';
+            document.getElementById('scannerDesc').textContent = 'Ingresa el código de la nueva unidad';
+            document.getElementById('scannerCard').classList.remove('hidden');
+            setTimeout(() => document.getElementById('qrManual')?.focus(), 0);
+        }
+
+        function verTodasUnidades() {
+            cargarListaUnidades();
+        }
+
+        // ===== LECTOR QR (DESHABILITADO) =====
+        function detenerScanner() {
+            // Ya no se usa cámara/lector QR. Se deja como no-op por compatibilidad.
+        }
+
+        function procesarQRManual() {
+            const qr = normalizarQr(document.getElementById('qrManual').value);
+            if (!qr) {
+                mostrarAlerta('Ingresa el código QR', 'warning');
+                return;
+            }
+            detenerScanner();
+            procesarQR(qr);
+        }
+
+        function normalizarQr(valor) {
+            if (valor === null || valor === undefined) return '';
+            return String(valor)
+                .replace(/[\u0000-\u001F\u007F]/g, '')
+                .trim();
+        }
+
+        async function procesarQR(qrCode) {
+            mostrarLoading(true);
+
+            if (modoActual === 'carga') {
+                // Buscar unidad existente
+                try {
+                    const response = await fetch('api/buscar_unidad.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ qr_code: qrCode })
+                    });
+
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        unidadActual = data.unidad;
+                        mostrarInfoUnidad(data.unidad, data.ultimas_cargas);
+                    } else {
+                        mostrarAlerta('Unidad no encontrada. ¿Deseas darla de alta?', 'warning');
+                        setTimeout(() => {
+                            if (confirm('¿Registrar esta unidad como nueva?')) {
+                                modoActual = 'alta';
+                                mostrarFormularioUnidad(qrCode);
+                            } else {
+                                volverMenu();
+                            }
+                        }, 100);
+                    }
+                } catch (error) {
+                    mostrarAlerta('Error al buscar unidad', 'warning');
+                }
+            } else if (modoActual === 'alta') {
+                // Verificar si ya existe
+                try {
+                    const response = await fetch('api/verificar_qr.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ qr_code: qrCode })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.existe) {
+                        mostrarAlerta('Este QR ya está registrado', 'warning');
+                        setTimeout(() => volverMenu(), 2000);
+                    } else {
+                        mostrarFormularioUnidad(qrCode);
+                    }
+                } catch (error) {
+                    mostrarAlerta('Error al verificar QR', 'warning');
+                }
+            }
+
+            mostrarLoading(false);
+        }
+
+        // ===== CARGA DE COMBUSTIBLE =====
+        function mostrarInfoUnidad(unidad, cargas) {
+            document.getElementById('numeroUnidad').textContent = unidad.numero_unidad;
+            document.getElementById('rutaUnidad').textContent = unidad.ruta;
+            document.getElementById('vendedorUnidad').textContent = unidad.vendedor;
+
+            const historial = document.getElementById('historialCargas');
+            historial.innerHTML = '';
+
+            if (cargas && cargas.length > 0) {
+                cargas.forEach(carga => {
+                    const div = document.createElement('div');
+                    div.className = 'history-item';
+                    div.innerHTML = `
+                        <strong>${carga.litros_cargados}L</strong> - 
+                        ${carga.rendimiento ? carga.rendimiento.toFixed(2) + ' km/L' : 'N/A'}<br>
+                        <small>${new Date(carga.fecha_carga).toLocaleDateString()} - 
+                        ${carga.kilometraje_actual} km</small>
+                    `;
+                    historial.appendChild(div);
+                });
+            } else {
+                historial.innerHTML = '<p style="color: #6b7280;">No hay cargas previas</p>';
+            }
+
+            ocultarTodo();
+            document.getElementById('infoUnidadCard').classList.remove('hidden');
+        }
+
+        function continuarCarga() {
+            ocultarTodo();
+            document.getElementById('formCargaCard').classList.remove('hidden');
+        }
+
+        let calcMode = 'total'; // 'total' o 'precio'
+
+        function setCalcMode(mode) {
+            if (mode === 'total' || mode === 'precio') {
+                calcMode = mode;
+            }
+        }
+
+        function recalcularImportes() {
+            const totalEl = document.getElementById('totalPagado');
+            const litrosEl = document.getElementById('litros');
+            const precioEl = document.getElementById('precioLitro');
+
+            const litros = parseFloat(litrosEl.value);
+            const total = parseFloat(totalEl.value);
+            const precio = parseFloat(precioEl.value);
+
+            if (!Number.isFinite(litros) || litros <= 0) {
+                // Sin litros, no se puede calcular nada
+                return;
+            }
+
+            if (calcMode === 'total') {
+                // Total + Litros => Precio
+                if (Number.isFinite(total) && total >= 0) {
+                    precioEl.value = (total / litros).toFixed(2);
+                }
+            } else {
+                // Precio + Litros => Total
+                if (Number.isFinite(precio) && precio >= 0) {
+                    totalEl.value = (precio * litros).toFixed(2);
+                }
+            }
+        }
+
+        function previsualizarFoto(input, previewId) {
+            const preview = document.getElementById(previewId);
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    preview.src = e.target.result;
+                    preview.classList.remove('hidden');
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function onSeleccionFoto(input, otherInputId, previewId) {
+            const other = document.getElementById(otherInputId);
+            if (other) other.value = '';
+            previsualizarFoto(input, previewId);
+        }
+
+        function obtenerArchivoFoto(ticket = true) {
+            const inputGaleria = document.getElementById(ticket ? 'fotoTicket' : 'fotoOdometro');
+            const inputCamara = document.getElementById(ticket ? 'fotoTicketCam' : 'fotoOdometroCam');
+            return (inputGaleria && inputGaleria.files && inputGaleria.files[0]) || (inputCamara && inputCamara.files && inputCamara.files[0]) || null;
+        }
+
+        function resetMediaPreviews() {
+            const ticketInput = document.getElementById('fotoTicket');
+            const odometroInput = document.getElementById('fotoOdometro');
+            const ticketCamInput = document.getElementById('fotoTicketCam');
+            const odometroCamInput = document.getElementById('fotoOdometroCam');
+
+            if (ticketInput) ticketInput.value = '';
+            if (odometroInput) odometroInput.value = '';
+            if (ticketCamInput) ticketCamInput.value = '';
+            if (odometroCamInput) odometroCamInput.value = '';
+
+            ['previewTicket', 'previewOdometro'].forEach(id => {
+                const img = document.getElementById(id);
+                if (!img) return;
+                img.src = '';
+                if (!img.classList.contains('hidden')) {
+                    img.classList.add('hidden');
+                }
+            });
+        }
+
+        async function guardarCarga() {
+            if (!validarFormularioCarga()) return;
+
+            if (!unidadActual || !unidadActual.id) {
+                mostrarAlerta('No hay unidad seleccionada. Vuelve a escanear.', 'warning');
+                return;
+            }
+
+            mostrarLoading(true);
+
+            const formData = new FormData();
+            formData.append('unidad_id', unidadActual.id);
+            formData.append('litros', document.getElementById('litros').value);
+            formData.append('precio_litro', document.getElementById('precioLitro').value);
+            formData.append('total_pagado', document.getElementById('totalPagado').value);
+            formData.append('tipo_combustible', document.getElementById('tipoCombustible').value);
+            formData.append('fecha_captura_dispositivo', getLocalDateTimeString());
+            formData.append('kilometraje', document.getElementById('kilometraje').value);
+            formData.append('gasolinera', document.getElementById('gasolinera').value);
+            formData.append('observaciones', document.getElementById('observaciones').value);
+            formData.append('foto_ticket', obtenerArchivoFoto(true));
+            formData.append('foto_odometro', obtenerArchivoFoto(false));
+            
+            if (ubicacion) {
+                formData.append('latitud', ubicacion.lat);
+                formData.append('longitud', ubicacion.lng);
+            }
+
+            try {
+                const response = await fetch('api/guardar_carga.php', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                let data = null;
+                try {
+                    data = await response.json();
+                } catch (e) {
+                    const texto = await response.text();
+                    throw new Error('Respuesta inválida del servidor al guardar carga: ' + (texto ? texto.slice(0, 250) : 'sin contenido'));
+                }
+                
+                if (data.success) {
+                    mostrarAlerta('Carga registrada exitosamente', 'success');
+                    resetMediaPreviews();
+                    setTimeout(() => volverMenu(), 2000);
+                } else {
+                    mostrarAlerta(data.message || 'Error al guardar', 'warning');
+                }
+            } catch (error) {
+                const mensajeError = String(error?.message || error || '');
+                const esFallaRed = !navigator.onLine || mensajeError.toLowerCase().includes('failed to fetch');
+
+                if (esFallaRed) {
+                    try {
+                        if (typeof formData.has === 'function' && formData.has('carga_offline')) {
+                            formData.set('carga_offline', '1');
+                        } else {
+                            formData.append('carga_offline', '1');
+                        }
+                        await enqueueCarga(formData);
+                        mostrarAlerta('Sin conexión. Carga guardada para sincronizar.', 'warning');
+                        setTimeout(() => volverMenu(), 2000);
+                    } catch (_) {
+                        mostrarAlerta('Error al guardar offline. Intenta de nuevo.', 'warning');
+                    }
+                } else {
+                    mostrarAlerta('Error del servidor al guardar. Intenta de nuevo.', 'warning');
+                    console.error(error);
+                }
+            }
+
+            mostrarLoading(false);
+        }
+
+        function validarFormularioCarga() {
+            if (!document.getElementById('totalPagado').value) {
+                // Permitimos que el total se calcule con precio/litros
+                if (!document.getElementById('precioLitro').value) {
+                    mostrarAlerta('Ingresa el total pagado o el precio por litro', 'warning');
+                    return false;
+                }
+            }
+            if (!document.getElementById('litros').value) {
+                mostrarAlerta('Ingresa los litros cargados', 'warning');
+                return false;
+            }
+
+            // Asegurar que ambos queden calculados antes de enviar
+            recalcularImportes();
+            if (!document.getElementById('precioLitro').value || !document.getElementById('totalPagado').value) {
+                mostrarAlerta('Revisa litros/precio/total: falta un valor', 'warning');
+                return false;
+            }
+            if (!obtenerArchivoFoto(true)) {
+                mostrarAlerta('Selecciona o toma la foto del ticket', 'warning');
+                return false;
+            }
+            if (!document.getElementById('kilometraje').value) {
+                mostrarAlerta('Ingresa el kilometraje', 'warning');
+                return false;
+            }
+            if (!obtenerArchivoFoto(false)) {
+                mostrarAlerta('Selecciona o toma la foto del odómetro', 'warning');
+                return false;
+            }
+            return true;
+        }
+
+        // ===== ALTA DE UNIDAD =====
+        function mostrarFormularioUnidad(qrCode) {
+            ocultarTodo();
+            document.getElementById('qrCodeUnidad').value = normalizarQr(qrCode);
+            document.getElementById('qrCodeUnidad').readOnly = false;
+            document.getElementById('formUnidadCard').classList.remove('hidden');
+        }
+
+        async function guardarUnidad() {
+            if (!validarFormularioUnidad()) return;
+
+            mostrarLoading(true);
+
+            const datos = {
+                qr_code: normalizarQr(document.getElementById('qrCodeUnidad').value),
+                numero_unidad: document.getElementById('numeroUnidadNueva').value,
+                ruta: document.getElementById('rutaNueva').value,
+                vendedor: document.getElementById('vendedorNuevo').value,
+                placas: document.getElementById('placasNueva').value,
+                marca: document.getElementById('marcaNueva').value,
+                modelo: document.getElementById('modeloNuevo').value,
+                capacidad_tanque: document.getElementById('capacidadTanqueNueva').value
+            };
+
+            try {
+                const response = await fetch('api/registrar_unidad.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(datos)
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    mostrarAlerta('Unidad registrada exitosamente', 'success');
+                    document.getElementById('formUnidad').reset();
+                    setTimeout(() => volverMenu(), 2000);
+                } else {
+                    mostrarAlerta(data.message || 'Error al guardar unidad', 'warning');
+                }
+            } catch (error) {
+                mostrarAlerta('Error al procesar el registro', 'warning');
+                console.error(error);
+            }
+
+            mostrarLoading(false);
+        }
+
+        function validarFormularioUnidad() {
+            if (!document.getElementById('qrCodeUnidad').value) {
+                mostrarAlerta('El código QR es requerido', 'warning');
+                return false;
+            }
+            if (!document.getElementById('numeroUnidadNueva').value) {
+                mostrarAlerta('El número de unidad es requerido', 'warning');
+                return false;
+            }
+            if (!document.getElementById('rutaNueva').value) {
+                mostrarAlerta('La ruta es requerida', 'warning');
+                return false;
+            }
+            if (!document.getElementById('vendedorNuevo').value) {
+                mostrarAlerta('El vendedor es requerido', 'warning');
+                return false;
+            }
+            return true;
+        }
+
+        // ===== LISTA DE UNIDADES =====
+        async function cargarListaUnidades() {
+            mostrarLoading(true);
+            ocultarTodo();
+
+            try {
+                const response = await fetch('api/listar_unidades.php?_t=' + Date.now(), { cache: 'no-store' });
+                const data = await response.json();
+
+                if (data.success && data.unidades) {
+                    const lista = document.getElementById('unidadesList');
+                    lista.innerHTML = '';
+
+                    if (data.unidades.length === 0) {
+                        lista.innerHTML = '<p style="color: #6b7280; text-align: center; padding: 20px;">No hay unidades registradas</p>';
+                    } else {
+                        data.unidades.forEach(unidad => {
+                            const div = document.createElement('div');
+                            div.className = 'unidad-item';
+                            div.innerHTML = `
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <strong style="font-size: 18px;">Unidad ${unidad.numero_unidad}</strong>
+                                        <span class="badge ${unidad.estado === 'activo' ? 'badge-active' : 'badge-inactive'}">
+                                            ${unidad.estado}
+                                        </span>
+                                        <br>
+                                        <span style="color: #6b7280;">Ruta: ${unidad.ruta}</span><br>
+                                        <span style="color: #6b7280;">Vendedor: ${unidad.vendedor}</span>
+                                    </div>
+                                    <div style="text-align: right; color: #6b7280;">
+                                        ${unidad.placas ? '<div>🚗 ' + unidad.placas + '</div>' : ''}
+                                        ${unidad.marca ? '<div>' + unidad.marca + '</div>' : ''}
+                                    </div>
+                                </div>
+                            `;
+                            lista.appendChild(div);
+                        });
+                    }
+
+                    document.getElementById('listaUnidadesCard').classList.remove('hidden');
+                } else {
+                    mostrarAlerta('No se pudieron cargar las unidades', 'warning');
+                    volverMenu();
+                }
+            } catch (error) {
+                mostrarAlerta('Error al cargar unidades', 'warning');
+                console.error(error);
+                volverMenu();
+            }
+
+            mostrarLoading(false);
+        }
+
+        // ===== UTILIDADES =====
+        function ocultarTodo() {
+            document.getElementById('menuPrincipal').classList.add('hidden');
+            document.getElementById('scannerCard').classList.add('hidden');
+            document.getElementById('infoUnidadCard').classList.add('hidden');
+            document.getElementById('formCargaCard').classList.add('hidden');
+            document.getElementById('formUnidadCard').classList.add('hidden');
+            document.getElementById('listaUnidadesCard').classList.add('hidden');
+            detenerScanner();
+        }
+
+        function volverMenu() {
+            ocultarTodo();
+            document.getElementById('menuPrincipal').classList.remove('hidden');
+            document.getElementById('formCarga').reset();
+            document.getElementById('formUnidad').reset();
+            document.getElementById('qrManual').value = '';
+            resetMediaPreviews();
+            unidadActual = null;
+            modoActual = null;
+        }
+
+        function mostrarAlerta(mensaje, tipo) {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${tipo}`;
+            alert.textContent = mensaje;
+            container.innerHTML = '';
+            container.appendChild(alert);
+
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        function mostrarLoading(mostrar) {
+            const loading = document.getElementById('loadingIndicator');
+            if (mostrar) {
+                loading.classList.remove('hidden');
+            } else {
+                loading.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

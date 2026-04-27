@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagnóstico Dashboard</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+        .test { background: white; padding: 15px; margin: 10px 0; border-radius: 8px; }
+        .success { border-left: 4px solid #10b981; }
+        .error { border-left: 4px solid #ef4444; }
+        pre { background: #f9f9f9; padding: 10px; overflow: auto; }
+        button { background: #da1929; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Diagnóstico del Dashboard</h1>
+    <button onclick="runTests()">▶️ Ejecutar Todas las Pruebas</button>
+    
+    <div id="results"></div>
+
+    <script>
+        async function testEndpoint(name, url) {
+            const start = Date.now();
+            try {
+                const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
+                const time = Date.now() - start;
+                const data = await response.json();
+                
+                return {
+                    name,
+                    success: true,
+                    status: response.status,
+                    time: time + 'ms',
+                    data: data
+                };
+            } catch (error) {
+                return {
+                    name,
+                    success: false,
+                    error: error.message
+                };
+            }
+        }
+
+        async function runTests() {
+            const results = document.getElementById('results');
+            results.innerHTML = '<p>⏳ Ejecutando pruebas...</p>';
+            
+            const tests = [
+                { name: 'Test Simple', url: 'api/test.php' },
+                { name: 'KPIs', url: 'api/get_kpis.php' },
+                { name: 'Resumen Día', url: 'api/get_resumen_dia.php' },
+                { name: 'Ranking Rutas', url: 'api/get_ranking_rutas.php' },
+                { name: 'Comparativa', url: 'api/get_comparativa_semanal.php' },
+                { name: 'Alertas', url: 'api/get_alertas_criticas.php' },
+                { name: 'Presupuesto', url: 'api/get_presupuesto_tracking.php' }
+            ];
+            
+            let html = '<h2>Resultados:</h2>';
+            
+            for (const test of tests) {
+                const result = await testEndpoint(test.name, test.url);
+                const className = result.success ? 'success' : 'error';
+                
+                html += `
+                    <div class="test ${className}">
+                        <h3>${result.success ? '✅' : '❌'} ${result.name}</h3>
+                        ${result.success ? 
+                            `<p>Status: ${result.status} | Tiempo: ${result.time}</p>
+                             <pre>${JSON.stringify(result.data, null, 2)}</pre>` :
+                            `<p style="color: red;">Error: ${result.error}</p>`
+                        }
+                    </div>
+                `;
+            }
+            
+            results.innerHTML = html;
+        }
+        
+        // Auto-ejecutar al cargar
+        window.onload = () => runTests();
+    </script>
+</body>
+</html>

@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 Diagnóstico - Control de Diesel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .test-section {
+            margin-bottom: 30px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            background: #f9f9f9;
+        }
+
+        .test-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .status.pending {
+            background: #ffb74d;
+            animation: pulse 1.5s infinite;
+        }
+
+        .status.success {
+            background: #4caf50;
+        }
+
+        .status.error {
+            background: #f44336;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .test-description {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .test-result {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            margin-bottom: 10px;
+            border-left: 4px solid #e0e0e0;
+            overflow-x: auto;
+        }
+
+        .test-result.success {
+            border-left-color: #4caf50;
+            background: #f1f8f4;
+        }
+
+        .test-result.error {
+            border-left-color: #f44336;
+            background: #fef1f0;
+        }
+
+        .test-result.info {
+            border-left-color: #2196f3;
+            background: #f1f5fe;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button.secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .summary-card.success {
+            border-color: #4caf50;
+            background: #f1f8f4;
+        }
+
+        .summary-card.error {
+            border-color: #f44336;
+            background: #fef1f0;
+        }
+
+        .summary-number {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .logs {
+            background: #1e1e1e;
+            color: #0f0;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-y: auto;
+            max-height: 300px;
+            margin-top: 15px;
+        }
+
+        .log-line {
+            margin-bottom: 5px;
+        }
+
+        .log-info { color: #0f0; }
+        .log-success { color: #0f0; }
+        .log-warning { color: #ff0; }
+        .log-error { color: #f00; }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #f0f0f0;
+            border-radius: 50%;
+            border-top: 2px solid #667eea;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 6px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .footer {
+            padding: 20px 30px;
+            background: #f5f5f5;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .alert.info {
+            background: #e3f2fd;
+            color: #1565c0;
+            border: 1px solid #1976d2;
+        }
+
+        .alert.warning {
+            background: #fff3e0;
+            color: #e65100;
+            border: 1px solid #ff9800;
+        }
+
+        .alert.error {
+            background: #ffebee;
+            color: #b71c1c;
+            border: 1px solid #f44336;
+        }
+
+        .alert-icon {
+            font-size: 16px;
+        }
+
+        .alert-content {
+            flex: 1;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Diagnóstico del Sistema</h1>
+            <p>Control de Diesel - PWA</p>
+        </div>
+
+        <div class="content">
+            <div class="summary" id="summary">
+                <div class="summary-card">
+                    <div class="summary-number"><span class="spinner"></span></div>
+                    <div class="summary-label">Cargando...</div>
+                </div>
+            </div>
+
+            <div class="alert info">
+                <div class="alert-icon">ℹ️</div>
+                <div class="alert-content">
+                    Este diagnóstico ejecuta pruebas locales para verificar el estado de la PWA. Abre la consola del navegador (F12) para ver detalles adicionales.
+                </div>
+            </div>
+
+            <!-- TEST 1: DOM Elements -->
+            <div class="test-section">
+                <div class="test-title">
+                    <span class="status pending" id="status-dom"></span>
+                    TEST 1: Elementos DOM
+                </div>
+                <div class="test-description">Verifica que los elementos clave del HTML existan</div>
+                <div id="result-dom"></div>
+                <button class="button" onclick="runTestDOM()">Ejecutar Test</button>
+            </div>
+
+            <!-- TEST 2: Modal Functions -->
+            <div class="test-section">
+                <div class="test-title">
+                    <span class="status pending" id="status-modal"></span>
+                    TEST 2: Funciones del Modal
+                </div>
+                <div class="test-description">Verifica que las funciones de modal estén disponibles</div>
+                <div id="result-modal"></div>
+                <button class="button" onclick="runTestModal()">Ejecutar Test</button>
+            </div>
+
+            <!-- TEST 3: Service Worker -->
+            <div class="test-section">
+                <div class="test-title">
+                    <span class="status pending" id="status-sw"></span>
+                    TEST 3: Service Worker
+                </div>
+                <div class="test-description">Verifica que el Service Worker esté registrado</div>
+                <div id="result-sw"></div>
+                <button class="button" onclick="runTestServiceWorker()">Ejecutar Test</button>
+            </div>
+
+            <!-- TEST 4: API Connectivity -->
+            <div class="test-section">
+                <div class="test-title">
+                    <span class="status pending" id="status-api"></span>
+                    TEST 4: Conectividad de APIs
+                </div>
+                <div class="test-description">Verifica que los endpoints de API sean accesibles</div>
+                <div id="result-api"></div>
+                <button class="button" onclick="runTestAPI()">Ejecutar Test</button>
+            </div>
+
+            <!-- TEST 5: Database Connection -->
+            <div class="test-section">
+                <div class="test-title">
+                    <span class="status pending" id="status-db"></span>
+                    TEST 5: Conexión a Base de Datos
+                </div>
+                <div class="test-description">Verifica que la base de datos esté accesible</div>
+                <div id="result-db"></div>
+                <button class="button" onclick="runTestDatabase()">Ejecutar Test</button>
+            </div>
+
+            <!-- TEST 6: CEDIS Filter -->
+            <div class="test-section">
+                <div class="test-title">
+                    <span class="status pending" id="status-cedis"></span>
+                    TEST 6: Filtro CEDIS
+                </div>
+                <div class="test-description">Verifica que el selector CEDIS esté disponible</div>
+                <div id="result-cedis"></div>
+                <button class="button" onclick="runTestCEDIS()">Ejecutar Test</button>
+            </div>
+
+            <!-- LOGS -->
+            <div class="test-section">
+                <div class="test-title">📋 Registros (Logs)</div>
+                <div class="logs" id="logs"></div>
+                <button class="button secondary" onclick="clearLogs()" style="margin-top: 10px;">Limpiar Registros</button>
+            </div>
+
+            <!-- BUTTONS -->
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="button" onclick="runAllTests()">▶ Ejecutar Todos los Tests</button>
+                <button class="button secondary" onclick="downloadReport()" style="margin-left: 10px;">⬇ Descargar Reporte</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>🔍 Diagnóstico Automático - Control de Diesel PWA</p>
+            <p>Últimas pruebas: <span id="last-update">Nunca</span></p>
+        </div>
+    </div>
+
+    <script>
+        const logs = [];
+        const results = {};
+        
+        function addLog(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            logs.push({ timestamp, message, type });
+            updateLogs();
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+
+        function updateLogs() {
+            const logsContainer = document.getElementById('logs');
+            logsContainer.innerHTML = logs.map(log => 
+                `<div class="log-line log-${log.type}">[${log.timestamp}] ${log.message}</div>`
+            ).join('');
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+        }
+
+        function clearLogs() {
+            logs.length = 0;
+            updateLogs();
+            addLog('Registros limpiados');
+        }
+
+        function updateStatus(testName, status) {
+            const statusEl = document.getElementById(`status-${testName}`);
+            if (statusEl) {
+                statusEl.className = `status ${status}`;
+            }
+            results[testName] = status;
+            updateSummary();
+            document.getElementById('last-update').textContent = new Date().toLocaleTimeString();
+        }
+
+        function updateSummary() {
+            const counts = {
+                success: Object.values(results).filter(s => s === 'success').length,
+                error: Object.values(results).filter(s => s === 'error').length,
+                pending: Object.values(results).filter(s => s === 'pending').length
+            };
+
+            const summary = document.getElementById('summary');
+            summary.innerHTML = `
+                <div class="summary-card success">
+                    <div class="summary-number">${counts.success}</div>
+                    <div class="summary-label">✅ Éxito</div>
+                </div>
+                <div class="summary-card error">
+                    <div class="summary-number">${counts.error}</div>
+                    <div class="summary-label">❌ Error</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-number">${counts.pending}</div>
+                    <div class="summary-label">⏳ Pendiente</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-number">${Object.keys(results).length}</div>
+                    <div class="summary-label">📊 Total</div>
+                </div>
+            `;
+        }
+
+        function setResult(testName, html) {
+            document.getElementById(`result-${testName}`).innerHTML = html;
+        }
+
+        // TEST 1: DOM Elements
+        async function runTestDOM() {
+            addLog('Iniciando TEST 1: Elementos DOM');
+            updateStatus('dom', 'pending');
+
+            const elements = [
+                { id: 'presDetalleModal', name: 'Modal Presupuestos' },
+                { id: 'presDetalleTitulo', name: 'Título del Modal' },
+                { id: 'presDetalleSubtitulo', name: 'Subtítulo del Modal' },
+                { id: 'presDetalleBody', name: 'Contenido del Modal' },
+                { id: 'cedisFilter', name: 'Selector CEDIS' },
+                { id: 'compareMatrizBody', name: 'Matriz Comparativa' }
+            ];
+
+            let allOk = true;
+            let html = '';
+
+            for (const elem of elements) {
+                const exists = !!document.getElementById(elem.id);
+                const status = exists ? 'success' : 'error';
+                const statusText = exists ? '✅' : '❌';
+                html += `<div class="test-result ${status}">${statusText} ${elem.name}: ${exists ? 'ENCONTRADO' : 'NO ENCONTRADO (id: ' + elem.id + ')'}</div>`;
+                allOk = allOk && exists;
+                addLog(`${statusText} ${elem.name}`);
+            }
+
+            setResult('dom', html);
+            updateStatus('dom', allOk ? 'success' : 'error');
+        }
+
+        // TEST 2: Modal Functions
+        async function runTestModal() {
+            addLog('Iniciando TEST 2: Funciones del Modal');
+            updateStatus('modal', 'pending');
+
+            const functions = [
+                { name: 'abrirModalPresDetalle', obj: window },
+                { name: 'cerrarModalPresDetalle', obj: window },
+                { name: 'initPresupuestosModalClose', obj: window }
+            ];
+
+            let allOk = true;
+            let html = '';
+
+            for (const func of functions) {
+                const exists = typeof func.obj[func.name] === 'function';
+                const status = exists ? 'success' : 'error';
+                const statusText = exists ? '✅' : '❌';
+                html += `<div class="test-result ${status}">${statusText} ${func.name}: ${exists ? 'DISPONIBLE' : 'NO ENCONTRADA'}</div>`;
+                allOk = allOk && exists;
+                addLog(`${statusText} ${func.name}: ${exists ? 'disponible' : 'no disponible'}`);
+            }
+
+            setResult('modal', html);
+            updateStatus('modal', allOk ? 'success' : 'error');
+        }
+
+        // TEST 3: Service Worker
+        async function runTestServiceWorker() {
+            addLog('Iniciando TEST 3: Service Worker');
+            updateStatus('sw', 'pending');
+
+            let html = '';
+
+            if ('serviceWorker' not in navigator) {
+                html = '<div class="test-result error">❌ Service Workers no soportados en este navegador</div>';
+                addLog('❌ Service Workers no soportados');
+                setResult('sw', html);
+                updateStatus('sw', 'error');
+                return;
+            }
+
+            try {
+                const registrations = await navigator.serviceWorker.getRegistrations();
+                if (registrations.length === 0) {
+                    html = '<div class="test-result error">❌ No hay Service Workers registrados</div>';
+                    addLog('❌ No hay SW registrados');
+                } else {
+                    html = `<div class="test-result success">✅ ${registrations.length} Service Worker(s) registrado(s):<br>`;
+                    registrations.forEach(reg => {
+                        const estado = reg.active ? 'ACTIVO' : 'INACTIVO';
+                        html += `• Scope: ${reg.scope} [${estado}]<br>`;
+                        addLog(`✅ SW registrado: ${reg.scope} [${estado}]`);
+                    });
+                    html += '</div>';
+                }
+                
+                setResult('sw', html);
+                updateStatus('sw', registrations.length > 0 ? 'success' : 'error');
+            } catch (e) {
+                html = `<div class="test-result error">❌ Error: ${e.message}</div>`;
+                addLog(`❌ Error en Service Worker: ${e.message}`);
+                setResult('sw', html);
+                updateStatus('sw', 'error');
+            }
+        }
+
+        // TEST 4: API Connectivity
+        async function runTestAPI() {
+            addLog('Iniciando TEST 4: Conectividad de APIs');
+            updateStatus('api', 'pending');
+
+            const apis = [
+                { url: 'api/get_kpis.php', name: 'get_kpis.php' },
+                { url: 'api/get_unidades.php', name: 'get_unidades.php' },
+                { url: 'dashboard/api/get_comparativa_presupuesto_ruta.php', name: 'comparativa presupuesto' }
+            ];
+
+            let allOk = true;
+            let html = '';
+
+            for (const api of apis) {
+                try {
+                    const response = await fetch(api.url + '?_t=' + Date.now(), {
+                        credentials: 'same-origin',
+                        cache: 'no-store'
+                    });
+                    
+                    const status = response.ok ? 'success' : 'error';
+                    const statusText = response.ok ? '✅' : '❌';
+                    const statusCode = response.status;
+                    
+                    html += `<div class="test-result ${status}">${statusText} ${api.name}: HTTP ${statusCode} ${response.statusText}</div>`;
+                    allOk = allOk && response.ok;
+                    addLog(`${statusText} ${api.name}: HTTP ${statusCode}`);
+                } catch (e) {
+                    html += `<div class="test-result error">❌ ${api.name}: Error - ${e.message}</div>`;
+                    addLog(`❌ ${api.name}: ${e.message}`);
+                    allOk = false;
+                }
+            }
+
+            setResult('api', html);
+            updateStatus('api', allOk ? 'success' : 'error');
+        }
+
+        // TEST 5: Database Connection
+        async function runTestDatabase() {
+            addLog('Iniciando TEST 5: Conexión a Base de Datos');
+            updateStatus('db', 'pending');
+
+            try {
+                const response = await fetch('test_diagnostico.php?_t=' + Date.now(), {
+                    credentials: 'same-origin'
+                });
+
+                if (response.ok) {
+                    const html = `<div class="test-result success">✅ Base de datos conectada correctamente</div>`;
+                    setResult('db', html);
+                    updateStatus('db', 'success');
+                    addLog('✅ Base de datos conectada');
+                } else {
+                    const html = `<div class="test-result error">❌ No se pudo acceder al test de BD (HTTP ${response.status})</div>`;
+                    setResult('db', html);
+                    updateStatus('db', 'error');
+                    addLog(`❌ Error al acceder a test_diagnostico.php (HTTP ${response.status})`);
+                }
+            } catch (e) {
+                const html = `<div class="test-result error">❌ Error: ${e.message}<br>Nota: Asegúrate de que test_diagnostico.php esté en la raíz del proyecto</div>`;
+                setResult('db', html);
+                updateStatus('db', 'error');
+                addLog(`❌ Error de BD: ${e.message}`);
+            }
+        }
+
+        // TEST 6: CEDIS Filter
+        async function runTestCEDIS() {
+            addLog('Iniciando TEST 6: Filtro CEDIS');
+            updateStatus('cedis', 'pending');
+
+            const cedisSelect = document.getElementById('cedisFilter');
+            let html = '';
+            let allOk = true;
+
+            if (!cedisSelect) {
+                html = '<div class="test-result error">❌ Selector CEDIS no encontrado (id="cedisFilter")</div>';
+                addLog('❌ Selector CEDIS no encontrado');
+                allOk = false;
+            } else {
+                const options = cedisSelect.querySelectorAll('option');
+                if (options.length === 0) {
+                    html = '<div class="test-result error">❌ CEDIS selector no tiene opciones</div>';
+                    addLog('❌ CEDIS sin opciones');
+                    allOk = false;
+                } else {
+                    html = '<div class="test-result success">✅ CEDIS selector encontrado con ' + options.length + ' opciones:<br>';
+                    options.forEach(opt => {
+                        html += `• ${opt.text} (valor: ${opt.value})<br>`;
+                    });
+                    html += '</div>';
+                    addLog(`✅ CEDIS selector con ${options.length} opciones`);
+                }
+            }
+
+            setResult('cedis', html);
+            updateStatus('cedis', allOk ? 'success' : 'error');
+        }
+
+        // Run All Tests
+        async function runAllTests() {
+            addLog('🚀 Ejecutando todos los tests...');
+            await runTestDOM();
+            await new Promise(r => setTimeout(r, 500));
+            await runTestModal();
+            await new Promise(r => setTimeout(r, 500));
+            await runTestCEDIS();
+            await new Promise(r => setTimeout(r, 500));
+            await runTestServiceWorker();
+            await new Promise(r => setTimeout(r, 500));
+            await runTestAPI();
+            await new Promise(r => setTimeout(r, 500));
+            await runTestDatabase();
+            addLog('✅ Todos los tests completados');
+        }
+
+        // Download Report
+        function downloadReport() {
+            const report = `
+REPORTE DIAGNÓSTICO - Control de Diesel PWA
+=========================================
+
+RESUMEN:
+${Object.entries(results).map(([name, status]) => `- ${name}: ${status.toUpperCase()}`).join('\n')}
+
+REGISTROS:
+${logs.map(log => `[${log.timestamp}] <${log.type}> ${log.message}`).join('\n')}
+
+Generado: ${new Date().toLocaleString()}
+            `;
+
+            const blob = new Blob([report], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `diagnostico-${new Date().toISOString().slice(0,10)}.txt`;
+            a.click();
+        }
+
+        // Initial Setup
+        addLog('🔍 Diagnóstico listo');
+        updateSummary();
+    </script>
+</body>
+</html>
