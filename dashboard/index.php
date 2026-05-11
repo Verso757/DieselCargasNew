@@ -344,6 +344,14 @@ require_once __DIR__ . '/includes/dashboard_main_open.php';
             if (v === null || v === undefined || isNaN(v)) return '--';
             return Number(v).toLocaleString('es-MX', { maximumFractionDigits: 2 });
         };
+        const getCssVar = (name, fallback = '') => {
+            try {
+                const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+                return val || fallback;
+            } catch (e) {
+                return fallback;
+            }
+        };
         const fmtMoney = v => {
             if (v === null || v === undefined || isNaN(v)) return '--';
             return '$' + Number(v).toLocaleString('es-MX', { maximumFractionDigits: 0 });
@@ -424,6 +432,7 @@ require_once __DIR__ . '/includes/dashboard_main_open.php';
             if (!canvas || !Array.isArray(graficas) || graficas.length === 0) return;
             const labels = graficas.map(g => fmtDate(g.fecha));
             const data = graficas.map(g => parseFloat(g.litros) || 0);
+            const accentColor = getCssVar('--accent', '#2563eb');
 
             const badge = document.getElementById('dhTendenciaRango');
             if (badge && graficas.length > 0) {
@@ -438,13 +447,13 @@ require_once __DIR__ . '/includes/dashboard_main_open.php';
                     datasets: [{
                         label: 'Litros',
                         data,
-                        borderColor: '#da1929',
-                        backgroundColor: 'rgba(218, 25, 41, 0.08)',
+                        borderColor: accentColor,
+                        backgroundColor: accentColor + '14', // ~8% opacity
                         borderWidth: 2,
                         tension: 0.3,
                         fill: true,
                         pointRadius: 3,
-                        pointBackgroundColor: '#da1929'
+                        pointBackgroundColor: accentColor
                     }]
                 },
                 options: {
@@ -576,8 +585,14 @@ require_once __DIR__ . '/includes/dashboard_main_open.php';
                     pintarTopUnidades(d.topUnidades || []);
                     pintarTopGasolineras(d.topGasolineras || []);
                 }
+                else {
+                    throw new Error(d.message || 'Error API');
+                }
             } catch (e) {
                 console.error('Top KPIs error:', e);
+                document.getElementById('topRendimientosBody').innerHTML = '<tr><td colspan="4" class="tg-empty"><div class="tg-empty-sub">Sin datos</div></td></tr>';
+                document.getElementById('topUnidadesBody').innerHTML = '<tr><td colspan="4" class="tg-empty"><div class="tg-empty-sub">Sin datos</div></td></tr>';
+                document.getElementById('topGasolinerasBody').innerHTML = '<tr><td colspan="4" class="tg-empty"><div class="tg-empty-sub">Sin datos</div></td></tr>';
             }
 
             // Top rutas con exceso desde get_estado_diario

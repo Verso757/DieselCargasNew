@@ -64,9 +64,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="apple-touch-icon" href="logo.png">
     <style>
         :root {
-            --primary: #da1929;
-            --primary-dark: #b01420;
-            --primary-light: #ff3545;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #60a5fa;
         }
         
         * {
@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #da1929 0%, #8b0000 100%);
+            background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -142,8 +142,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             justify-content: center;
             margin: 0 auto 14px;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-            padding: 8px;
-            border: 3px solid var(--primary);
+            padding: 8px; 
+            border: 3px solid var(--primary); 
         }
 
         @media (min-width: 480px) {
@@ -224,8 +224,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         input:focus {
             outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(218, 25, 41, 0.1);
+            border-color: var(--primary); 
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
         }
         
         .btn {
@@ -238,8 +238,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             font-size: 16px;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 4px 12px rgba(218, 25, 41, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
             margin-top: 8px;
             min-height: 48px;
         }
@@ -253,7 +253,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         .btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(218, 25, 41, 0.4);
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
         }
 
         .btn:active {
@@ -264,7 +264,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
             color: #991b1b;
             padding: 14px 16px;
-            border-radius: 12px;
+            border-radius: 12px; 
             margin-bottom: 24px;
             border-left: 4px solid #dc2626;
             font-weight: 500;

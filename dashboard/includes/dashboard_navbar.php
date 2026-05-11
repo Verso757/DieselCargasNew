@@ -27,6 +27,7 @@ $groupMap = [
     'presupuestos'  => 'analisis',
     'taller'        => 'analisis',
     'unidades'      => 'catalogo',
+    'archivos'      => 'catalogo',
     'correcciones'  => 'mantenimiento',
     'importar'      => 'mantenimiento',
 ];
@@ -132,6 +133,13 @@ if ($initial === '') { $initial = '·'; }
                     <span class="topbar-item-texts">
                         <strong>Unidades</strong>
                         <small>Vehículos y asignaciones</small>
+                    </span>
+                </a>
+                <a href="archivos.php" class="topbar-dropdown-item<?= dn_active_class('archivos', $nav) ?>" role="menuitem">
+                    <span class="topbar-item-icon">📁</span>
+                    <span class="topbar-item-texts">
+                        <strong>Documentos</strong>
+                        <small>Pólizas, Tags y Expedientes</small>
                     </span>
                 </a>
             </div>

@@ -989,12 +989,8 @@ function initDashboard() {
         });
     }
 
-    // Mantener el comportamiento esperado del botón activo (Esta Semana)
-    if (!selectedDesde || !selectedHasta) {
-        aplicarFiltroRapido('esta-semana');
-        return;
-    }
-    cargarDatos();
+    // Aplicar siempre el filtro de semana por defecto para que coincida con el botón UI
+    aplicarFiltroRapido('esta-semana');
 }
 
 function initFaltantesPage() {
@@ -3274,53 +3270,66 @@ async function actualizarComparativaPresupuestoRutaSemanal() {
 
     try {
         const cedis = selectedCedis || '0';
-        const url = `api/get_estado_diario.php?desde=${encodeURIComponent(start)}&hasta=${encodeURIComponent(end)}&cedis=${cedis}&tipo_operacion=rutas&_t=${Date.now()}`;
-        const res = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
-        const data = await res.json();
+        const qsComparativa = joinQueryParts([
+            `desde=${encodeURIComponent(start)}`,
+            `hasta=${encodeURIComponent(end)}`,
+            `cedis=${encodeURIComponent(cedis)}`,
+            typeof getTipoUnidadParam === 'function' ? getTipoUnidadParam() : '',
+            typeof getSeveridadParam === 'function' ? getSeveridadParam() : '',
+            `_t=${Date.now()}`
+        ]);
+        const urlComparativa = `api/get_comparativa_presupuesto_ruta.php?${qsComparativa}`;
 
-        if (!data.success) {
-            container.innerHTML = `<div style="text-align:center; padding: 2rem; color:#d32f2f;">${data.message || 'Error al cargar comparativa'}</div>`;
+        const fetchJsonSafe = async (url) => {
+            const res = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
+            const text = await res.text();
+            try {
+                return { ok: res.ok, data: JSON.parse(text), text, status: res.status };
+            } catch (err) {
+                return { ok: false, data: null, text, status: res.status };
+            }
+        };
+
+        const compResp = await fetchJsonSafe(urlComparativa);
+        if (!(compResp.ok && compResp.data && compResp.data.success)) {
+            const msg = (compResp.data && compResp.data.message)
+                ? compResp.data.message
+                : 'Error al cargar comparativa';
+            container.innerHTML = `<div style="text-align:center; padding: 2rem; color:#d32f2f;">${msg}</div>`;
             return;
         }
 
-        const days = data.days || [];
-        if (!days.length) {
+        const data = compResp.data;
+        const filas = Array.isArray(data.filas) ? data.filas : [];
+        if (!filas.length) {
             container.innerHTML = '<div style="text-align:center; padding: 2rem; color:#757575;">Sin datos en la semana</div>';
             const cutoff = getCutoffDateForRange(start, end);
             const weekdayCounts = getWeekdayOccurrenceCounts(start, end, cutoff);
-            actualizarKPIsPresupuesto(new Map(), mondayDate, data.resumen?.precio_promedio_real || 24.50, cutoff, weekdayCounts);
+            actualizarKPIsPresupuesto(new Map(), mondayDate, data.precio_promedio || 24.50, cutoff, weekdayCounts);
             return;
         }
 
-        // map: ruta -> [7 items] -> {p, c, r, d}
-        // p=presupuesto, c=real, r=rendimiento, d=dias operados (dias con cargas de esa ruta)
         const map = new Map();
-        days.forEach(day => {
-            const isoDow = (new Date(day.fecha + 'T00:00:00')).getDay();
-            const phpDow = isoDow === 0 ? 6 : isoDow - 1;
-            (day.rutas_detalle || []).forEach(ruta => {
-                if (!ruta.ruta || rutaExcluidaEnKPI(ruta.ruta)) return;
-                if (!map.has(ruta.ruta)) map.set(ruta.ruta, Array.from({ length: 7 }, () => ({ p: null, c: 0, r: null, d: 0 })));
-                const arr = map.get(ruta.ruta);
-                const p = ruta.presupuesto_disponible ? Number(ruta.presupuesto_litros) : null;
-                const c = Number(ruta.litros_real) || 0;
-                const existing = arr[phpDow];
-                if (c > 0) {
-                    arr[phpDow] = {
-                        p: existing.p !== null ? existing.p : p,
-                        c: existing.c + c,
-                        r: existing.d > 0 ? ((existing.r * existing.d + (ruta.rendimiento_promedio || 0)) / (existing.d + 1)) : (ruta.rendimiento_promedio || null),
-                        d: existing.d + 1,
-                    };
-                } else if (existing.p !== null || existing.c > 0) {
-                    arr[phpDow] = existing;
-                } else {
-                    arr[phpDow] = { p, c, r: null, d: 0 };
-                }
-            });
-        });
+        for (const r of filas) {
+            const ruta = String(r.ruta || '');
+            const dia = Number(r.dia_semana);
+            if (!ruta || !Number.isInteger(dia) || dia < 0 || dia > 6) continue;
+            if (rutaExcluidaEnKPI(ruta)) continue;
+            if (!map.has(ruta)) map.set(ruta, Array.from({ length: 7 }, () => ({ p: null, c: 0, r: null, d: 0 })));
+            const arr = map.get(ruta);
+            const p = (r.litros_presupuesto === null || r.litros_presupuesto === undefined) ? null : Number(r.litros_presupuesto);
+            const c = Number(r.litros_cargados);
+            const d = Number(r.dias_operados || 0);
+            const rend = r.rendimiento !== null && r.rendimiento !== undefined ? Number(r.rendimiento) : null;
+            arr[dia] = {
+                p: Number.isFinite(p) ? p : null,
+                c: Number.isFinite(c) ? c : 0,
+                r: Number.isFinite(rend) ? rend : null,
+                d: Number.isFinite(d) ? d : 0,
+            };
+        }
 
-        const precioPromedio = data.resumen?.precio_promedio_real || 24.50;
+        const precioPromedio = data.precio_promedio || 24.50;
         const cutoff = getCutoffDateForRange(start, end);
         const weekdayCounts = getWeekdayOccurrenceCounts(start, end, cutoff);
 
@@ -3331,7 +3340,8 @@ async function actualizarComparativaPresupuestoRutaSemanal() {
 
     } catch (e) {
         debug.error('Error comparativa semanal:', e);
-        container.innerHTML = '<div style="text-align:center; padding: 2rem; color:#d32f2f;">Error al cargar comparativa</div>';
+        const msg = e && e.message ? e.message : 'Error al cargar comparativa';
+        container.innerHTML = `<div style="text-align:center; padding: 2rem; color:#d32f2f;">${msg}</div>`;
     }
 }
 

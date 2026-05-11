@@ -16,16 +16,16 @@
     --border-subtle: #f0f0f0;
 
     /* Acento (alineado con la app móvil) */
-    --accent: #da1929;
-    --accent-dark: #b01420;
-    --accent-light: #fef2f2;
+    --accent: #2563eb;
+    --accent-dark: #1d4ed8;
+    --accent-light: #dbeafe;
 
     /* Estados */
     --success: #059669;
     --success-bg: #ecfdf5;
     --warning: #d97706;
     --warning-bg: #fff7ed;
-    --danger: #dc2626;
+    --danger: #da1929;
     --danger-bg: #fef2f2;
 
     /* Sidebar */
@@ -1052,9 +1052,9 @@ body[data-page="presupuestos"] .ruta-card {
     --text-primary: #111111;
     --text-secondary: #374151;
     --text-tertiary: #6b7280;
-    --accent: #da1929;
-    --accent-dark: #b01420;
-    --accent-light: #fef2f2;
+    --accent: #2563eb;
+    --accent-dark: #1d4ed8;
+    --accent-light: #dbeafe;
     --shadow-xs: 0 1px 2px rgba(0,0,0,0.05);
     --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
     --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.08);
@@ -2420,7 +2420,7 @@ body[data-page="evidencias"] .filters-card .filter-group:last-child {
     --success-bg: #ecfdf5;
     --warning: #d97706;
     --warning-bg: #fff7ed;
-    --danger: #dc2626;
+        --danger: #da1929;
     --danger-bg: #fef2f2;
     --shadow-xs: 0 4px 12px rgba(15, 23, 42, 0.04);
     --shadow-sm: 0 10px 30px rgba(15, 23, 42, 0.08);

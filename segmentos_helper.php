@@ -107,7 +107,7 @@ if (!function_exists('resolveRutaCedisOverride')) {
         $ruta = trim($ruta);
         if ($ruta !== '' && isset($map[$ruta])) {
             $cedisOverride = (int)$map[$ruta];
-            if (in_array($cedisOverride, [1, 2, 3], true)) {
+            if ($cedisOverride > 0) {
                 return $cedisOverride;
             }
         }
@@ -124,7 +124,7 @@ if (!function_exists('buildCedisHistoricoWhere')) {
      */
     function buildCedisHistoricoWhere(PDO $conn, int $cedis, string $unidadIdExpr, string $fechaExpr, string $rutaExpr = '', string $cedisOverrideExpr = ''): array {
         $cedis = (int)$cedis;
-        if (!in_array($cedis, [1, 2, 3], true)) {
+        if ($cedis <= 0) {
             return ['sql' => '', 'params' => []];
         }
 

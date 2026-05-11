@@ -23,7 +23,7 @@ $desde = isset($_GET['desde']) ? $_GET['desde'] : null; // YYYY-MM-DD
 $hasta = isset($_GET['hasta']) ? $_GET['hasta'] : null; // YYYY-MM-DD
 
 $cedis = isset($_GET['cedis']) ? (int)$_GET['cedis'] : 0;
-if (!in_array($cedis, [0, 1, 2, 3], true)) {
+if ($cedis < 0) {
     $cedis = 0;
 }
 

@@ -112,14 +112,19 @@ if (!function_exists('ensureUnidadOperativaCubreFecha')) {
             return false;
         }
 
-        $stmtCovered = $conn->prepare("SELECT id
-            FROM unidad_operativa_asignaciones
-            WHERE unidad_id = :uid
-              AND fecha_inicio <= :fecha
-              AND (fecha_fin IS NULL OR fecha_fin > :fecha)
-            ORDER BY fecha_inicio DESC, id DESC
-            LIMIT 1");
-        $stmtCovered->execute(['uid' => $unidadId, 'fecha' => $fechaOperativa]);
+                // PDO MySQL con emulacion desactivada no permite repetir placeholders.
+                $stmtCovered = $conn->prepare("SELECT id
+                        FROM unidad_operativa_asignaciones
+                        WHERE unidad_id = :uid
+                            AND fecha_inicio <= :fecha_ini
+                            AND (fecha_fin IS NULL OR fecha_fin > :fecha_fin)
+                        ORDER BY fecha_inicio DESC, id DESC
+                        LIMIT 1");
+                $stmtCovered->execute([
+                        'uid' => $unidadId,
+                        'fecha_ini' => $fechaOperativa,
+                        'fecha_fin' => $fechaOperativa,
+                ]);
         $covered = (int)$stmtCovered->fetchColumn();
         if ($covered > 0) {
             return false;
@@ -171,7 +176,7 @@ if (!function_exists('ensureUnidadOperativaCubreFecha')) {
         }
 
         $cedis = isset($prefer['cedis']) ? (int)$prefer['cedis'] : (int)($base['cedis'] ?? 1);
-        if (!in_array($cedis, [1, 2, 3], true)) {
+        if ($cedis <= 0) {
             $cedis = 1;
         }
 

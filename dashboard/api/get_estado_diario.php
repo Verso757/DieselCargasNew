@@ -64,6 +64,29 @@ try {
 
     $budgetMeta = edGetBudgetRoutes($conn, $filtros);
     $budgetMap = edGetBudgetMap($conn, $budgetMeta['routes']);
+    // Ensure we capture DISTINCT operated routes per date (non-utilitarias)
+    // This avoids losing routes when aggregation collapses multiple cargas
+    // into a single row (e.g., same unidad with cargas on different rutas).
+    $distinctRoutesByDate = [];
+    try {
+        $distinctSql = "SELECT DATE({$fechaExpr}) AS fecha, COALESCE(c.ruta_capturada, u.ruta) AS ruta
+            FROM cargas_combustible c
+            JOIN unidades u ON u.id = c.unidad_id
+            WHERE {$where['where_sql']} AND COALESCE(u.tipo_unidad, '') <> 'utilitaria' AND COALESCE(c.ruta_capturada, u.ruta) IS NOT NULL AND COALESCE(c.ruta_capturada, u.ruta) != ''
+            GROUP BY DATE({$fechaExpr}), ruta";
+        $distinctStmt = $conn->prepare($distinctSql);
+        $distinctStmt->execute($where['params']);
+        foreach ($distinctStmt->fetchAll(PDO::FETCH_ASSOC) as $dr) {
+            $f = (string)($dr['fecha'] ?? '');
+            $r = trim((string)($dr['ruta'] ?? ''));
+            if ($f === '' || $r === '') continue;
+            if (!isset($distinctRoutesByDate[$f])) $distinctRoutesByDate[$f] = [];
+            $distinctRoutesByDate[$f][$r] = true;
+        }
+    } catch (Throwable $e) {
+        error_log('edDistinctRoutes error: ' . $e->getMessage());
+        $distinctRoutesByDate = [];
+    }
     $allDates = edEnumerateDates($filtros['desde'], $filtros['hasta']);
 
     $byDate = [];
@@ -276,6 +299,14 @@ try {
         $entry['rutas'] = array_values(array_keys($entry['rutas']));
         $entryRoutesBudget = array_values(array_keys($entry['rutas_budget'] ?? []));
         $entry['unidades'] = array_values(array_map('intval', array_keys($entry['unidades'])));
+        // Merge distinct operated routes for this date to avoid missing routes
+        // when aggregation collapsed cargas into a single ruta for a unidad.
+        if (!empty($distinctRoutesByDate[$fecha])) {
+            foreach (array_keys($distinctRoutesByDate[$fecha]) as $dr) {
+                $entry['rutas_budget'][$dr] = true;
+            }
+            $entryRoutesBudget = array_values(array_keys($entry['rutas_budget'] ?? []));
+        }
         // Presupuesto "operado": rutas únicas observadas en cargas (no por unidad)
         $isoDow = (int)(new DateTime($fecha))->format('N') - 1;
         $presupuestoDia = 0.0;

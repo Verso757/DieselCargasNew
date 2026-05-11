@@ -61,6 +61,10 @@ if ($userInitial === '') { $userInitial = '·'; }
                 <span class="icon" aria-hidden="true">🚛</span>
                 <span class="nav-text">Unidades</span>
             </a>
+            <a href="archivos.php" class="<?= trim(dash_nav_active('archivos', $nav)) ?>" data-nav="archivos">
+                <span class="icon" aria-hidden="true">📁</span>
+                <span class="nav-text">Documentos</span>
+            </a>
             <?php if ($canImport): ?>
             <a href="importar_gasolinera.php" class="<?= trim(dash_nav_active('importar', $nav)) ?>" data-nav="importar">
                 <span class="icon" aria-hidden="true">📥</span>

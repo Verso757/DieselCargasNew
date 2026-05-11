@@ -39,7 +39,7 @@ if (!empty($fecha_fin)) {
     $where[] = "DATE(COALESCE(c.fecha_captura_dispositivo, c.fecha_carga)) <= :fecha_fin";
     $params['fecha_fin'] = $fecha_fin;
 }
-if (in_array($cedis, [1, 2, 3], true)) {
+if ($cedis > 0) {
     $where[] = "{$cedisFinalExpr} = :cedis";
     $params['cedis'] = $cedis;
 }

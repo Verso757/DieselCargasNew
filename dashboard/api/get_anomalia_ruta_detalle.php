@@ -18,7 +18,7 @@ if ($ruta === '') {
 }
 
 $cedis = isset($_GET['cedis']) ? (int)$_GET['cedis'] : 0;
-if (!in_array($cedis, [0, 1, 2, 3], true)) {
+if ($cedis < 0) {
     $cedis = 0;
 }
 

@@ -19,7 +19,7 @@ $pagina = isset($_GET['pagina']) ? intval($_GET['pagina']) : 1;
 $por_pagina = isset($_GET['por_pagina']) ? intval($_GET['por_pagina']) : 12;
 
 $cedis = isset($_GET['cedis']) ? (int)$_GET['cedis'] : 0;
-if (!in_array($cedis, [0, 1, 2, 3], true)) {
+if ($cedis < 0) {
     $cedis = 0;
 }
 

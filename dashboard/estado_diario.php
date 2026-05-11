@@ -246,40 +246,5 @@ require_once __DIR__ . '/includes/dashboard_main_open.php';
 
     <script src="assets/dashboard-cedis-sync.js?v=<?= htmlspecialchars((string) $dashboard_assets_ver) ?>"></script>
     <script src="assets/estado-diario.js?v=2026-04-25-unified-red"></script>
-    <script>
-    /* Inicializar filtros colapsados + sincronizar texto del botón Mostrar/Ocultar */
-    (function () {
-        const card   = document.getElementById('edFiltrosCard');
-        const toggle = document.getElementById('edFiltrosToggle');
-        if (!card || !toggle) return;
-
-        function syncBtn() {
-            const collapsed = card.classList.contains('estado-filtros-collapsed');
-            toggle.textContent = collapsed ? 'Mostrar' : 'Ocultar';
-            toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-        }
-
-        // Asegurar estado inicial colapsado
-        card.classList.add('estado-filtros-collapsed');
-        syncBtn();
-
-        // Si el JS de estado-diario ya tiene un handler propio, lo dejamos correr;
-        // este escucha "después" para mantener el texto sincronizado.
-        toggle.addEventListener('click', function () {
-            // Espera al siguiente tick por si el otro handler togglea la clase
-            setTimeout(function () {
-                // Si ningún otro handler lo cambió, lo togglemos manualmente
-                if (!toggle.dataset.handled) {
-                    card.classList.toggle('estado-filtros-collapsed');
-                }
-                syncBtn();
-            }, 0);
-        }, true);
-
-        // Observar cambios de la clase para mantener el botón actualizado
-        const observer = new MutationObserver(syncBtn);
-        observer.observe(card, { attributes: true, attributeFilter: ['class'] });
-    })();
-    </script>
 </body>
 </html>

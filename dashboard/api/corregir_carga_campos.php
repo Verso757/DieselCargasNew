@@ -132,7 +132,7 @@ try {
             $sets[] = 'cedis_override = NULL';
         } else {
             $cedisOverride = (int)$cedisOverrideIn;
-            if (!in_array($cedisOverride, [1, 2, 3], true)) {
+            if ($cedisOverride <= 0) {
                 throw new Exception('CEDIS inválido');
             }
             $sets[] = 'cedis_override = :cedis_override';

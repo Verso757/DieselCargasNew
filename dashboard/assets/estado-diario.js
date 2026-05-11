@@ -879,15 +879,23 @@ const estadoDiario = (() => {
         if (els.edFiltrosToggle) {
             let collapsed = false;
             try {
-                collapsed = localStorage.getItem('ed_filtros_collapsed') === '1';
+                const stored = localStorage.getItem('ed_filtros_collapsed');
+                if (stored === '1' || stored === '0') {
+                    collapsed = stored === '1';
+                } else {
+                    collapsed = Boolean(els.edFiltrosCard?.classList.contains('estado-filtros-collapsed'));
+                }
             } catch (_) {
-                collapsed = false;
+                collapsed = Boolean(els.edFiltrosCard?.classList.contains('estado-filtros-collapsed'));
             }
             setFiltrosCollapsed(collapsed);
-            els.edFiltrosToggle.addEventListener('click', () => {
-                const next = !els.edFiltrosCard?.classList.contains('estado-filtros-collapsed');
-                setFiltrosCollapsed(next);
-            });
+            if (!els.edFiltrosToggle.dataset.bound) {
+                els.edFiltrosToggle.addEventListener('click', () => {
+                    const next = !els.edFiltrosCard?.classList.contains('estado-filtros-collapsed');
+                    setFiltrosCollapsed(next);
+                });
+                els.edFiltrosToggle.dataset.bound = '1';
+            }
         }
 
         els.edMesRapido?.addEventListener('change', () => {
@@ -1037,4 +1045,36 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     document.addEventListener('diesel:cedis-ready', startEstadoDiarioApp, { once: true });
     setTimeout(() => startEstadoDiarioApp(), 4000);
+});
+
+function wireEstadoFiltrosFallback() {
+    const toggle = document.getElementById('edFiltrosToggle');
+    const card = document.getElementById('edFiltrosCard');
+    const content = document.getElementById('edFiltrosContent');
+    if (!toggle || !card || !content) return;
+    if (toggle.dataset.bound) return;
+
+    const syncToggle = () => {
+        const collapsed = card.classList.contains('estado-filtros-collapsed');
+        content.style.display = collapsed ? 'none' : 'block';
+        toggle.textContent = collapsed ? 'Mostrar' : 'Ocultar';
+        toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    };
+
+    toggle.addEventListener('click', () => {
+        const next = !card.classList.contains('estado-filtros-collapsed');
+        card.classList.toggle('estado-filtros-collapsed', next);
+        try {
+            localStorage.setItem('ed_filtros_collapsed', next ? '1' : '0');
+        } catch (_) {
+            // ignore
+        }
+        syncToggle();
+    });
+    toggle.dataset.bound = 'fallback';
+    syncToggle();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(wireEstadoFiltrosFallback, 600);
 });

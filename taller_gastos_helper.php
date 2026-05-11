@@ -99,12 +99,34 @@ if (!function_exists('tallerGastosToDecimal')) {
 }
 
 if (!function_exists('tallerGastosCedisToId')) {
-    function tallerGastosCedisToId(string $cedisNombre): int {
+    function tallerGastosCedisToId(PDO $conn, string $cedisNombre): int {
         $s = mb_strtolower(trim($cedisNombre), 'UTF-8');
+        
+        // Si escribieron el ID directamente en el Excel (ej. "1", "2")
+        if (is_numeric($s) && (int)$s > 0) {
+            return (int)$s;
+        }
+        
+        static $map = null;
+        if ($map === null) {
+            $map = [];
+            try {
+                $stmt = $conn->query("SELECT id, nombre FROM cedis WHERE activo = 1");
+                while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                    $normName = mb_strtolower(trim($row['nombre']), 'UTF-8');
+                    $normName = str_replace(['á', 'é', 'í', 'ó', 'ú'], ['a', 'e', 'i', 'o', 'u'], $normName);
+                    $map[(int)$row['id']] = $normName;
+                }
+            } catch (Throwable $e) {}
+        }
+
         $s = str_replace(['á', 'é', 'í', 'ó', 'ú'], ['a', 'e', 'i', 'o', 'u'], $s);
-        if ($s === 'los mochis' || $s === 'mochis') return 1;
-        if ($s === 'guasave') return 2;
-        if ($s === 'culiacan' || $s === 'culiacan ') return 3;
+        
+        foreach ($map as $id => $name) {
+            if ($s === $name || strpos($s, $name) !== false) {
+                return $id;
+            }
+        }
         return 0;
     }
 }

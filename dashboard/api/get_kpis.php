@@ -31,7 +31,7 @@ if (!in_array($tipoUnidad, $tiposValidos, true)) {
 }
 
 $cedis = isset($_GET['cedis']) ? (int)$_GET['cedis'] : 0;
-if (!in_array($cedis, [0, 1, 2, 3], true)) {
+if ($cedis < 0) {
     $cedis = 0;
 }
 
@@ -123,7 +123,17 @@ try {
         $fechaInicio = $desde;
         $fechaFin = $hasta . ' 23:59:59';
 
-        $stmt = $conn->prepare("\n            SELECT \n                COALESCE(SUM(litros_cargados), 0) as total_litros,\n                COALESCE(SUM(total_pagado), 0) as total_costo,\n                COALESCE(AVG(rendimiento), 0) as rendimiento_promedio,\n                COUNT(*) as total_cargas\n            FROM cargas_combustible\n            {$tipoJoin}\n            WHERE {$fechaExpr} BETWEEN :fecha_inicio AND :fecha_fin\n              AND estado != 'rechazado'\n              {$tipoClause}\n              {$cedisClause}\n        ");
+    $stmt = $conn->prepare("SELECT 
+        COALESCE(SUM(litros_cargados), 0) as total_litros,
+        COALESCE(SUM(total_pagado), 0) as total_costo,
+        COALESCE(AVG(rendimiento), 0) as rendimiento_promedio,
+        COUNT(*) as total_cargas
+    FROM cargas_combustible
+    {$tipoJoin}
+    WHERE {$fechaExpr} BETWEEN :fecha_inicio AND :fecha_fin
+      AND estado != 'rechazado'
+      {$tipoClause}
+      {$cedisClause}");
         $stmt->execute(array_merge(['fecha_inicio' => $fechaInicio, 'fecha_fin' => $fechaFin], $tipoParams, $cedisParams));
         $kpis = $stmt->fetch();
 
@@ -132,7 +142,17 @@ try {
         $antFin = date('Y-m-d', strtotime("$fechaInicio -1 day"));
         $antInicio = date('Y-m-d', strtotime("$antFin -" . ($periodoDias - 1) . " day"));
 
-        $stmt = $conn->prepare("\n            SELECT \n                COALESCE(SUM(litros_cargados), 0) as total_litros_anterior,\n                COALESCE(SUM(total_pagado), 0) as total_costo_anterior,\n                COALESCE(AVG(rendimiento), 0) as rendimiento_anterior,\n                COUNT(*) as total_cargas_anterior\n            FROM cargas_combustible\n            {$tipoJoin}\n            WHERE {$fechaExpr} BETWEEN :fecha_inicio AND :fecha_fin\n              AND estado != 'rechazado'\n              {$tipoClause}\n              {$cedisClause}\n        ");
+    $stmt = $conn->prepare("SELECT 
+        COALESCE(SUM(litros_cargados), 0) as total_litros_anterior,
+        COALESCE(SUM(total_pagado), 0) as total_costo_anterior,
+        COALESCE(AVG(rendimiento), 0) as rendimiento_anterior,
+        COUNT(*) as total_cargas_anterior
+    FROM cargas_combustible
+    {$tipoJoin}
+    WHERE {$fechaExpr} BETWEEN :fecha_inicio AND :fecha_fin
+      AND estado != 'rechazado'
+      {$tipoClause}
+      {$cedisClause}");
         $stmt->execute(array_merge(['fecha_inicio' => $antInicio, 'fecha_fin' => $antFin], $tipoParams, $cedisParams));
         $anterior = $stmt->fetch();
 

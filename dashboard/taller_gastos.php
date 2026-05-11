@@ -251,11 +251,10 @@ const fmt = v => {
 const pct = (v, total) => total > 0 ? ((v / total) * 100).toFixed(1) + '%' : '0%';
 const MESES = ['', 'Enero','Febrero','Marzo','Abril','Mayo','Junio',
                'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-
 const CHART_COLORS = [
-    '#da1929','#b01420','#ef4444','#f87171','#fca5a5',
-    '#dc2626','#991b1b','#e11d48','#f43f5e','#fb7185',
-    '#c2410c','#ea580c','#f97316','#fb923c','#fdba74'
+    '#2563eb', '#3b82f6', '#1d4ed8', '#60a5fa', '#93c5fd',
+    '#0ea5e9', '#0284c7', '#06b6d4', '#0891b2', '#0e7490',
+    '#1e40af', '#1e3a8a', '#312e81', '#4338ca', '#4f46e5'
 ];
 
 const state = {
@@ -538,16 +537,34 @@ const tg = {
         const replace = document.getElementById('chkReplace').checked ? '1' : '0';
         const msg = document.getElementById('importMsg');
         msg.textContent = 'Importando…';
+        msg.style.color = 'var(--text-secondary)';
         const fd = new FormData();
-        fd.append('file', file);
-        fd.append('replace', replace);
+        fd.append('archivo', file);
+        fd.append('replace_all', replace);
         try {
             const r = await fetch('api/import_taller_gastos_csv.php', { method: 'POST', body: fd });
-            const d = await r.json();
-            msg.textContent = d.message || (d.success ? 'OK' : 'Error');
-            if (d.success) setTimeout(() => tg.load(), 800);
+            let d;
+            try {
+                d = await r.json();
+            } catch (parseErr) {
+                msg.textContent = '❌ Error: Respuesta inválida del servidor. Verifica los logs.';
+                msg.style.color = 'var(--danger)';
+                return;
+            }
+            
+            if (d.success) {
+                msg.textContent = `✅ ${d.message || 'Importado exitosamente'} (${d.inserted || 0} insertados, ${d.skipped || 0} omitidos)`;
+                msg.style.color = 'var(--success)';
+                setTimeout(() => tg.load(), 800);
+            } else {
+                let errorText = d.message || 'Error desconocido en la importación';
+                if (d.hint) errorText += ' (' + d.hint + ')';
+                msg.textContent = '❌ ' + errorText;
+                msg.style.color = 'var(--danger)';
+            }
         } catch (e) {
-            msg.textContent = 'Error de red';
+            msg.textContent = '❌ Error de red: ' + e.message;
+            msg.style.color = 'var(--danger)';
         }
     }
 };

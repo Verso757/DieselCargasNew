@@ -128,11 +128,12 @@ try {
         }
     }
 
-    $conn->beginTransaction();
-
+    // Si se solicita reemplazar todo, truncar antes de iniciar la transacción
     if ($replaceAll) {
         $conn->exec('TRUNCATE TABLE taller_gastos');
     }
+
+    $conn->beginTransaction();
 
     $stmtIns = $conn->prepare('INSERT IGNORE INTO taller_gastos (
         cedis, cedis_nombre, tipo, rubro, descripcion, fecha, semana, unidad, mes, mes_nombre, categoria, total, anio, source_hash
@@ -147,7 +148,7 @@ try {
         }
 
         $cedisNombre = tallerGastosNormalizeText($row[$map['cedis']] ?? '');
-        $cedisId = tallerGastosCedisToId($cedisNombre);
+        $cedisId = tallerGastosCedisToId($conn, $cedisNombre);
 
         $tipo = array_key_exists('tipo', $map) ? tallerGastosNormalizeText($row[$map['tipo']] ?? '') : '';
         $rubro = tallerGastosNormalizeText($row[$map['rubro']] ?? '');
@@ -226,6 +227,6 @@ try {
     try {
         if ($conn->inTransaction()) $conn->rollBack();
     } catch (Throwable $_) {}
-    error_log('import_taller_gastos_csv error: ' . $e->getMessage());
-    jsonResponse(['success' => false, 'message' => 'Error al importar el CSV.'], 500);
+    error_log('import_taller_gastos_csv error: ' . $e->getMessage() . ' | ' . $e->getTraceAsString());
+    jsonResponse(['success' => false, 'message' => 'Error al importar el CSV: ' . $e->getMessage()], 500);
 }

@@ -7,43 +7,34 @@ declare(strict_types=1);
  * @return list<array{id:int, nombre:string}>
  */
 function dashboard_cedis_physical_list(?PDO $conn): array {
-    $defaultLabels = [
-        1 => 'Mochis',
-        2 => 'Guasave',
-        3 => 'Culiacán',
-    ];
-    $ids = [1, 2, 3];
+    $out = [];
 
     if ($conn instanceof PDO) {
         try {
-            $q = $conn->query("SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
-                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'unidades' AND COLUMN_NAME = 'cedis'");
-            if ($q && (int) $q->fetchColumn() > 0) {
-                $st = $conn->query('SELECT DISTINCT CAST(cedis AS UNSIGNED) AS cid FROM unidades WHERE cedis IS NOT NULL ORDER BY cid');
-                $rows = $st ? $st->fetchAll(PDO::FETCH_COLUMN) : [];
-                $parsed = [];
-                foreach ($rows as $v) {
-                    $n = (int) $v;
-                    if ($n > 0) {
-                        $parsed[] = $n;
-                    }
+            $stmt = $conn->query("SELECT id, nombre FROM cedis WHERE activo = 1 ORDER BY id ASC");
+            if ($stmt) {
+                while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                    $out[] = [
+                        'id' => (int)$row['id'],
+                        'nombre' => $row['nombre']
+                    ];
                 }
-                if ($parsed !== []) {
-                    $ids = $parsed;
-                }
+                return $out;
             }
         } catch (Throwable $e) {
             // mantener ids por defecto
         }
     }
 
-    $out = [];
-    foreach ($ids as $id) {
-        $out[] = [
-            'id' => $id,
-            'nombre' => $defaultLabels[$id] ?? ('CEDIS ' . $id),
+    // Fallback de emergencia si falla la BD
+    if (empty($out)) {
+        $out = [
+            ['id' => 1, 'nombre' => 'Mochis'],
+            ['id' => 2, 'nombre' => 'Guasave'],
+            ['id' => 3, 'nombre' => 'Culiacán']
         ];
     }
+
     return $out;
 }
 

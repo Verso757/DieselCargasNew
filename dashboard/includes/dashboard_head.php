@@ -36,5 +36,17 @@ $body_extra             = $dashboard_body_attrs !== '' ? ' ' . $dashboard_body_a
 <?php foreach ($dashboard_head_scripts as $src): ?>
     <script src="<?= htmlspecialchars($src) ?>"></script>
 <?php endforeach; ?>
+
+    <!-- Forzar el tema azul profesional globalmente sobre el nuevo Navbar -->
+    <style>
+        :root {
+            --primary: #2563eb !important;
+            --primary-dark: #1d4ed8 !important;
+            --primary-light: #60a5fa !important;
+            --accent: #2563eb !important;
+            --accent-dark: #1d4ed8 !important;
+            --accent-light: #dbeafe !important;
+        }
+    </style>
 </head>
 <body data-page="<?= htmlspecialchars($dashboard_page) ?>" data-rol="<?= htmlspecialchars($dashboard_user_rol) ?>"<?= $body_extra ?>>

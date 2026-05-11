@@ -35,7 +35,7 @@ $autoCreateUnits = isset($_POST['auto_create_units']) ? ((int)$_POST['auto_creat
 
 $excluirMochis = isset($_POST['excluir_mochis']) ? ((int)$_POST['excluir_mochis'] === 1) : false;
 $cedisFiltro = isset($_POST['cedis']) ? (int)$_POST['cedis'] : 0;
-if (!in_array($cedisFiltro, [0, 1, 2, 3], true)) {
+if ($cedisFiltro < 0) {
     $cedisFiltro = 0;
 }
 
@@ -536,7 +536,7 @@ if ($manualHeaderMap !== null) {
             $registerDiscard($parseStats, 'sin_precio', $litros, $importe);
             continue;
         }
-        if (!in_array((int)$cedis, [1, 2, 3], true)) {
+        if ((int)$cedis <= 0) {
             $registerDiscard($parseStats, 'sin_cedis', $litros, $importe);
             continue;
         }

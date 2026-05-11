@@ -100,7 +100,7 @@ try {
     $tipoClause = $tipoUnidad !== 'todas' ? ' AND u.tipo_unidad = :tipo_unidad' : '';
 
     $cedis = isset($_GET['cedis']) ? (int)$_GET['cedis'] : 0;
-    if (!in_array($cedis, [0, 1, 2, 3], true)) {
+    if ($cedis < 0) {
         $cedis = 0;
     }
     $cedisClause = $cedis !== 0 ? ' AND u.cedis = :cedis' : '';
